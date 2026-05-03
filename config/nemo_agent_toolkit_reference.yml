@@ -1,0 +1,38 @@
+# NeMo Agent Toolkit 1.6 reference config for this project.
+#
+# This runs NAT as an OpenAI-compatible proxy. The Streamlit app talks to NAT at:
+#   http://localhost:8000/v1/chat/completions
+#
+# NAT then forwards generation to the upstream OpenAI-compatible model below.
+# Replace `base_url`, `model_name`, and `api_key` for your local or hosted model.
+# Use `api_key: EMPTY` for local servers that do not require authentication.
+#
+# Recommended launch:
+#   NAT_CONFIG_DIR=.nat .venv-nemo/bin/nat validate --config_file config/nemo_agent_toolkit_reference.yml
+#   NAT_CONFIG_DIR=.nat .venv-nemo/bin/nat serve --config_file config/nemo_agent_toolkit_reference.yml
+
+general:
+  front_end:
+    _type: fastapi
+    host: localhost
+    port: 8000
+    workflow:
+      method: POST
+      path: /v1/workflow
+      openai_api_v1_path: /v1/chat/completions
+      description: OpenAI-compatible chat endpoint for Federated Incident Response Assistant.
+
+llms:
+  local_openai_compatible:
+    _type: openai
+    base_url: http://localhost:9000/v1
+    api_key: EMPTY
+    model_name: gpt-oss-20b
+    temperature: 0.0
+
+workflow:
+  _type: chat_completion
+  llm_name: local_openai_compatible
+  system_prompt: >
+    You are a concise runbook assistant. Answer only from the user-provided
+    prompt and context. If the context is insufficient, say what is missing.

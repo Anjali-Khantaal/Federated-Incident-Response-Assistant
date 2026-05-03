@@ -1,0 +1,7 @@
+# Install this in a separate environment from the Flower app.
+# nvidia-nat 1.6.0 currently pulls rich 14.x, while Flower 1.29 requires rich<14.
+nvidia-nat==1.6.0
+pandas>=2.2,<3
+typer>=0.15.4,<0.16
+json-repair>=0.54.2,<0.55
+langchain-core>=0.3,<2

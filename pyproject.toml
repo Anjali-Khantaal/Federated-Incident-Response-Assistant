@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federated-incident-assistant"
+version = "0.1.0"
+description = "Federated incident-response demo with Flower, DSPy, Streamlit, and optional NeMo Agent Toolkit integration"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = {file = "LICENSE"}
+dependencies = [
+    "flwr[simulation]>=1.29.0,<2.0",
+    "torch>=2.8.0",
+    "numpy>=2.0.0",
+    "scikit-learn>=1.5.0",
+    "streamlit>=1.44.0",
+    "pandas>=2.2.0,<3.0",
+    "dspy>=2.6.0",
+    "pillow>=10.4.0",
+    "pyyaml>=6.0.2",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["fedrunbook"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.flwr.app]
+publisher = "openai-demo"
+fab-format-version = 1
+flwr-version-target = "1.29.0"
+fab-include = ["fedrunbook/**/*.py", "config/*.yml", "LICENSE", "README.md"]
+
+[tool.flwr.app.components]
+serverapp = "fedrunbook.server_app:app"
+clientapp = "fedrunbook.client_app:app"
+
+[tool.flwr.app.config]
+num-server-rounds = 6
+fraction-train = 1.0
+fraction-evaluate = 1.0
+local-epochs = 2
+learning-rate = 0.05
+batch-size = 16
+hidden-dim = 64
+
+# The local simulation shape is passed at runtime with `--federation-config`
+# from the Makefile and Streamlit service launcher. This avoids relying on
+# per-user Flower configuration under ~/.flwr.
